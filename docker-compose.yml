@@ -1,0 +1,35 @@
+services:
+  neo4j:
+    image: neo4j:5.25-community
+    container_name: repodna-neo4j
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-repodna-local}
+      NEO4J_server_memory_heap_initial__size: 256m
+      NEO4J_server_memory_heap_max__size: 512m
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    volumes:
+      - repodna_graph:/data
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p ${NEO4J_PASSWORD:-repodna-local} 'RETURN 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  web:
+    image: node:20-alpine
+    working_dir: /app
+    command: sh -c "npm install && npm run dev"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./web:/app
+      - repodna_node_modules:/app/node_modules
+    environment:
+      WATCHPACK_POLLING: "true"
+    depends_on:
+      neo4j:
+        condition: service_healthy
+volumes:
+  repodna_graph:
+  repodna_node_modules:
