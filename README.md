@@ -85,6 +85,19 @@ ara429-repodna/
 └── docker-compose.yml       # Neo4j e Studio local
 ```
 
+## Testes
+
+Testes do scanner (regras de salto de dependências/build, fingerprint estável, tetos de arquivo e escrita do relatório), sem executar o código analisado:
+
+```bash
+cd analyzer
+python3 -m unittest discover -s tests -v
+```
+
+## Licença
+
+MIT. Consulte [`LICENSE`](LICENSE).
+
 ## Princípios
 
 - **Leitura estrutural:** a análise observa a sintaxe e não executa arquivos do projeto.
